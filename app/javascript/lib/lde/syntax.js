@@ -5,6 +5,7 @@
 //
 import { lurchToLatex, lurchToPutdown } from "lde/parser"
 import { escapeHtml } from "lib/html"
+import { splitTex } from "lib/lde/pieces"
 
 // The worker maps these names to the engine's own types.
 const ENVIRONMENTS = [
@@ -134,19 +135,22 @@ function parseUncached(source) {
   try {
     return {
       putdown: lurchToPutdown(source, PARSER_OPTIONS),
-      tex: adaptTex(lurchToLatex(source, PARSER_OPTIONS))
+      // The engine forces some words to black, but expressions have their own color.
+      pieces: splitTex(lurchToLatex(source, PARSER_OPTIONS).replaceAll("\\textcolor{black}", ""))
     }
   } catch (error) {
     return { error: error.message }
   }
 }
 
-function adaptTex(tex) {
-  return tex
-    // The engine forces some words to black, but expressions have their own color.
-    .replaceAll("\\textcolor{black}", "")
-    // Let long sentences wrap after connecting words, such as "\text{ loves }".
-    .replace(/\\text\{ [^{}]* \}/g, "$&\\allowbreak ")
+// Until math can be typeset, an expression containing any is shown as typed.
+function renderPieces(pieces, source) {
+  if (!builder.typesetMath && pieces.some((piece) => piece.math !== undefined)) {
+    return `<span class="math-pending">${escapeHtml(source)}</span>`
+  }
+  return pieces.map(({ text, math }) =>
+    math === undefined ? escapeHtml(text) : `<span class="math">\\(${escapeHtml(math)}\\)</span>`
+  ).join("")
 }
 
 const expression = {
@@ -162,15 +166,14 @@ const expression = {
     if (match) return { type: "ldeExpression", raw: match[0], source: match[1].replaceAll("\\%", "%") }
   },
   renderer({ source }) {
-    const { putdown, tex, error } = parseExpression(source)
+    const { putdown, pieces, error } = parseExpression(source)
     const id = builder.expression(source, putdown)
 
     if (error) {
       return `<span class="lde-expression lde-syntax-error" id="${id}" title="${escapeHtml(error)}">` +
         `${escapeHtml(source)}<span class="sr-only"> (syntax error: ${escapeHtml(error)})</span></span>`
     }
-    const content = builder.typesetMath ? `<span class="math">\\(${escapeHtml(tex)}\\)</span>` : escapeHtml(source)
-    return `<span class="lde-expression" id="${id}">${content}</span>`
+    return `<span class="lde-expression" id="${id}">${renderPieces(pieces, source)}</span>`
   }
 }
 

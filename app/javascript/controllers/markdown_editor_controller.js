@@ -74,7 +74,7 @@ export default class extends Controller {
     this.previewTarget.innerHTML = html
     this.previewChanged(ldeDocument)
 
-    if (this.previewTarget.querySelector(".math, .lde-expression")) {
+    if (this.previewTarget.querySelector(".math, .math-pending")) {
       loadMathJax().then((available) => {
         if (available && this.view) this.scheduleRender()
       })

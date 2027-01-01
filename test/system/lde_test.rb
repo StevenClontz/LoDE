@@ -30,18 +30,53 @@ class LdeTest < ApplicationSystemTestCase
     assert_selector "#{ENVIRONMENT} .lde-label", text: /theorem/i
     assert_selector "#{ENVIRONMENT} .lde-label", text: /proof/i
     assert_selector EXPRESSION, count: 3
-    assert_selector "#{EXPRESSION} mjx-container", count: 3, wait: 20
+    assert_equal [ "If Gina loves chocolate", "Gina loves chocolate", "Assume Gina loves chocolate" ], expression_texts
+    assert_no_selector "#{PREVIEW} mjx-container"
     assert_selector "#{ENVIRONMENT} .lde-label .lde-valid", count: 2
 
-    red, green, blue = page.evaluate_script(<<~JS)
-      (() => {
-        const context = document.createElement("canvas").getContext("2d")
-        context.fillStyle = getComputedStyle(document.querySelector(".lde-expression mjx-container")).color
-        context.fillRect(0, 0, 1, 1)
-        return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
-      })()
+    assert_orange ".lde-expression"
+  end
+
+  test "typesets only the mathematical parts of expressions" do
+    {
+      "x+y=0" => [ "", 1 ],
+      "If P then Q" => [ "If  then ", 2 ],
+      "x is an element of A" => [ " is an element of ", 2 ],
+      "2+2=4 by arithmetic" => [ " by arithmetic", 1 ],
+      "Gina loves chocolate implies Bob is happy" => [ "Gina loves chocolateBob is happy", 1 ],
+      "loves(Gina, chocolate)" => [ "loves(Gina, chocolate)", 0 ],
+      "(Gina loves chocolate or Bob is happy) and Tom is sad" =>
+        [ "(Gina loves chocolate or Bob is happy) and Tom is sad", 0 ]
+    }.each do |source, (words, formulas)|
+      write "%#{source}%"
+
+      assert_selector "#{EXPRESSION} mjx-container", count: formulas, wait: 20
+      assert_selector EXPRESSION, count: 1
+      assert_equal words, own_text(".lde-expression"), source
+      assert_no_selector "#{PREVIEW} mjx-merror"
+    end
+
+    write "%x+y=0%"
+    assert_selector "#{EXPRESSION} mjx-container"
+    assert_orange ".lde-expression mjx-container"
+  end
+
+  test "a document without math does not load MathJax" do
+    visit new_user_session_path
+    page.execute_script(<<~JS)
+      fetch("/").then((response) => response.text()).then((html) => {
+        const editor = new DOMParser().parseFromString(html, "text/html").querySelector("[data-controller=markdown-editor]")
+        editor.querySelector("textarea").textContent = "%Gina loves chocolate%"
+        document.querySelector("main").replaceChildren(editor)
+      })
     JS
-    assert red > green && green > blue, "expected orange, got #{[ red, green, blue ]}"
+
+    assert_status "1 not justified"
+    assert_equal [ "Gina loves chocolate" ], expression_texts
+    assert_nil page.evaluate_script("window.MathJax")
+
+    write "%Gina loves chocolate% and %x=1%"
+    assert_selector "#{EXPRESSION} mjx-container", count: 1, wait: 20
   end
 
   test "marks each claim as justified or not" do
@@ -148,6 +183,37 @@ class LdeTest < ApplicationSystemTestCase
   end
 
   private
+
+  # The text of each expression, without its mark.
+  def expression_texts
+    page.evaluate_script(<<~JS)
+      [...document.querySelectorAll(".lde-expression")].map((element) => {
+        const copy = element.cloneNode(true)
+        copy.querySelectorAll(".lde-mark").forEach((mark) => mark.remove())
+        return copy.textContent
+      })
+    JS
+  end
+
+  # Only the text directly in the element: not formulas or marks.
+  def own_text(selector)
+    page.evaluate_script(<<~JS, selector)
+      [...document.querySelector(arguments[0]).childNodes]
+        .filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent).join("")
+    JS
+  end
+
+  def assert_orange(selector)
+    red, green, blue = page.evaluate_script(<<~JS, selector)
+      ((selector) => {
+        const context = document.createElement("canvas").getContext("2d")
+        context.fillStyle = getComputedStyle(document.querySelector(selector)).color
+        context.fillRect(0, 0, 1, 1)
+        return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+      })(arguments[0])
+    JS
+    assert red > green && green > blue, "expected orange, got #{[ red, green, blue ]}"
+  end
 
   def assert_status(text)
     assert_selector "[data-markdown-editor-target=status]", exact_text: text, wait: 15

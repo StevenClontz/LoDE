@@ -52,7 +52,7 @@ purifier.addHook("afterSanitizeAttributes", (node) => {
 })
 
 // Returns the preview's HTML, and the LDE document made of its environments and expressions.
-// Without typesetMath, LDE expressions are shown as typed rather than as TeX.
+// Without typesetMath, LDE expressions containing math are shown as typed rather than as TeX.
 export function renderMarkdown(source, { typesetMath = true } = {}) {
   const { result, document } = buildDocument({ typesetMath }, () => marked.parse(separateEnvironments(source)))
 

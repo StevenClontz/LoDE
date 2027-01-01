@@ -16,6 +16,8 @@ export function loadMathJax() {
         inlineMath: [["\\(", "\\)"]],
         displayMath: [["\\[", "\\]"]]
       },
+      // Words inside formulas use the font of the text around them
+      chtml: { mtextInheritFont: true },
       startup: { typeset: false }
     }
 
