@@ -1,0 +1,10 @@
+<% { notice: "border-green-300 bg-green-50 text-green-900", alert: "border-red-300 bg-red-50 text-red-900" }.each do |type, classes| %>
+  <% if flash[type].present? %>
+    <div class="container mx-auto mt-4 px-5" data-controller="flash" data-turbo-temporary>
+      <div class="flex items-center justify-between rounded-md border px-4 py-3 <%= classes %>" role="<%= type == :alert ? "alert" : "status" %>">
+        <p><%= flash[type] %></p>
+        <button type="button" class="ml-4 cursor-pointer font-bold" aria-label="Dismiss" data-action="flash#dismiss">&times;</button>
+      </div>
+    </div>
+  <% end %>
+<% end %>

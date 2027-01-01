@@ -1,0 +1,40 @@
+<div class="card">
+  <h1 class="mb-6 text-2xl font-bold">Edit account</h1>
+
+  <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: "space-y-4" }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+
+    <div>
+      <%= f.label :email, class: "label" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "input" %>
+    </div>
+
+    <div>
+      <%= f.label :password, "New password", class: "label" %>
+      <%= f.password_field :password, autocomplete: "new-password", class: "input" %>
+      <p class="hint">
+        Leave blank to keep your current password.
+        <% if @minimum_password_length %><%= @minimum_password_length %> characters minimum.<% end %>
+      </p>
+    </div>
+
+    <div>
+      <%= f.label :password_confirmation, "Confirm new password", class: "label" %>
+      <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "input" %>
+    </div>
+
+    <div>
+      <%= f.label :current_password, class: "label" %>
+      <%= f.password_field :current_password, autocomplete: "current-password", class: "input" %>
+      <p class="hint">Required to confirm your changes.</p>
+    </div>
+
+    <%= f.submit "Update", class: "btn w-full" %>
+  <% end %>
+
+  <div class="mt-8 border-t border-slate-200 pt-6">
+    <h2 class="mb-3 font-bold">Delete account</h2>
+    <%= button_to "Delete my account", registration_path(resource_name), method: :delete, class: "btn-danger",
+          form: { data: { turbo_confirm: "Are you sure? This cannot be undone." } } %>
+  </div>
+</div>
