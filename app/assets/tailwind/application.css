@@ -106,4 +106,16 @@
   .lde-error {
     @apply text-red-700;
   }
+
+  .cm-lde-expression {
+    @apply text-[#bb5300];
+  }
+
+  .cm-lde-environment {
+    @apply bg-blue-50;
+  }
+
+  .cm-lde-marker {
+    @apply font-bold text-blue-700;
+  }
 }

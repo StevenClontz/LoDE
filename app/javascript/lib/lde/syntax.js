@@ -13,7 +13,7 @@ const ENVIRONMENTS = [
 ]
 
 // Like "$", "%" must hug its content. Backslash pairs are skipped so "\%" can appear inside.
-const EXPRESSION = /^%(?![\s%])((?:\\.|[^%\\\n])+?)(?<!\s)%/
+export const EXPRESSION = /^%(?![\s%])((?:\\.|[^%\\\n])+?)(?<!\s)%/
 const OPEN = /^[ \t]*%%([A-Za-z][\w-]*)[ \t]*$/
 const CLOSE = /^[ \t]*%%[ \t]*$/
 const FENCE = /^[ \t]*(?:(?:[-*+>]|\d+[.)])[ \t]+)*(`{3,}(?=[^`]*$)|~{3,})/
@@ -37,6 +37,19 @@ function markLines(lines) {
     if (fence) return null
     if (OPEN.test(line)) return "open"
     return CLOSE.test(line) ? "close" : null
+  })
+}
+
+// Labels each line "marker" or "contents" if it belongs to an environment, and null otherwise.
+export function environmentLines(lines) {
+  let depth = 0
+
+  return markLines(lines).map((mark) => {
+    if (mark === "open") depth += 1
+    const inside = depth > 0
+    if (mark === "close" && inside) depth -= 1
+    if (!inside) return null
+    return mark ? "marker" : "contents"
   })
 }
 

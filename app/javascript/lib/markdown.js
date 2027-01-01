@@ -2,12 +2,9 @@ import { Marked } from "marked"
 import DOMPurify from "dompurify"
 import { escapeHtml } from "lib/html"
 import { buildDocument, ldeExtension, separateEnvironments } from "lib/lde/syntax"
+import { DISPLAY_MATH, INLINE_MATH } from "lib/math"
 
 // Math is tokenized before Markdown sees it, so "_", "*" and "\\" in TeX are not treated as formatting.
-// "$" must hug its content and not be followed by a digit, so "$5 and $10" stays text.
-// Inline math cannot contain a backtick, so a stray "$" never pairs with one inside a code span.
-const INLINE_MATH = /^\$(?![\s$])((?:\\[\s\S]|[^\\$`])+?)(?<!\s)\$(?!\d)/
-const DISPLAY_MATH = /^\$\$((?:(?!\$\$|\n[ \t]*\n)[\s\S])+)\$\$/
 const DISPLAY_MATH_BLOCK = /^ {0,3}\$\$((?:(?!\$\$|\n[ \t]*\n)[\s\S])+)\$\$[ \t]*(?:\n+|$)/
 
 

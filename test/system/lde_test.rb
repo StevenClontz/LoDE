@@ -146,6 +146,33 @@ class LdeTest < ApplicationSystemTestCase
     assert_status "1 justified"
   end
 
+  test "the editor highlights expressions and environments" do
+    write <<~MARKDOWN
+      # About %P%
+      Costs 50%, or 60%; `%Q%`, $5\\%$ then \\%R\\%
+      %%theorem
+      prose %a*b*c=0%
+
+              deeply indented %If S%
+          %%proof
+          %T%
+          %%
+      %%
+      ```
+      %%rule
+      %U%
+      ```
+    MARKDOWN
+
+    assert_selector ".cm-lde-marker", count: 4
+    assert_equal [ "%P%", "%a*b*c=0%", "%If S%", "%T%" ], all(".cm-lde-expression").map(&:text)
+    assert_equal [ "%%theorem", "%%proof", "%%", "%%" ], all(".cm-lde-marker").map { |line| line.text.strip }
+    assert_selector ".cm-lde-environment", count: 8
+    assert_orange ".cm-lde-expression"
+    red, green, blue = rgb(".cm-lde-marker")
+    assert blue > green && blue > red, "expected blue, got #{[ red, green, blue ]}"
+  end
+
   test "syntax errors are explained and do not stop other checks" do
     write "%Assume P%, %x+%, %P%"
 
@@ -204,7 +231,12 @@ class LdeTest < ApplicationSystemTestCase
   end
 
   def assert_orange(selector)
-    red, green, blue = page.evaluate_script(<<~JS, selector)
+    red, green, blue = rgb(selector)
+    assert red > green && green > blue, "expected orange, got #{[ red, green, blue ]}"
+  end
+
+  def rgb(selector)
+    page.evaluate_script(<<~JS, selector)
       ((selector) => {
         const context = document.createElement("canvas").getContext("2d")
         context.fillStyle = getComputedStyle(document.querySelector(selector)).color
@@ -212,7 +244,6 @@ class LdeTest < ApplicationSystemTestCase
         return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
       })(arguments[0])
     JS
-    assert red > green && green > blue, "expected orange, got #{[ red, green, blue ]}"
   end
 
   def assert_status(text)

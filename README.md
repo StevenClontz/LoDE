@@ -47,6 +47,8 @@ Environments are `theorem`, `lemma`, `corollary`, `proof`, `subproof`, `rule`, `
 %%
 ```
 
+The editor shows expressions in orange, `%%` markers in blue, and the contents of environments on a light blue background.
+
 Marks show the result: ✓ justified, ? not justified by what comes before it, ✗ an error. Hover over a mark for details.
 No rules are built in, so write the ones you need in `%%rule` environments.
 

@@ -3,6 +3,7 @@ import { basicSetup } from "codemirror"
 import { EditorView } from "@codemirror/view"
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown"
 import { Checker } from "lib/lde/checker"
+import { ldeHighlighting, ldeMarkdown } from "lib/lde/highlight"
 import { showMarks, statusText } from "lib/lde/marks"
 import { renderMarkdown } from "lib/markdown"
 import { loadMathJax, mathJaxReady, releaseMath, typeset } from "lib/mathjax"
@@ -18,7 +19,8 @@ export default class extends Controller {
       parent: this.editorTarget,
       extensions: [
         basicSetup,
-        markdown({ base: markdownLanguage }),
+        markdown({ base: markdownLanguage, extensions: ldeMarkdown }),
+        ldeHighlighting,
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ "aria-label": "Markdown source" }),
         EditorView.updateListener.of((update) => {
