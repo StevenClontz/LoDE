@@ -7,6 +7,14 @@ pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
 # Loaded on demand, so pages without the editor don't download it
 pin_all_from "app/javascript/controllers", under: "controllers", preload: false
 pin_all_from "app/javascript/lib", under: "lib", preload: false
+pin_all_from "app/javascript/workers", under: "workers", preload: false
+
+# Lurch Deductive Engine, vendored by script/vendor_lde.rb. Served from public/ because its files import each
+# other by relative path, which fingerprinted names would break.
+lde = "/lde/65e3310242248866ae9a2d6ab8252b0af08ac97d/src/experimental"
+pin "lde/engine", to: "#{lde}/global-validation.js", preload: false
+pin "lde/parser", to: "#{lde}/parsers/index.js", preload: false
+
 pin "@codemirror/lang-markdown", to: "@codemirror--lang-markdown.js", preload: false # @6.5.3
 pin "@codemirror/state", to: "@codemirror--state.js", preload: false # @6.7.6
 pin "@codemirror/view", to: "@codemirror--view.js", preload: false # @6.44.5

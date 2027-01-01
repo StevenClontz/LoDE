@@ -1,12 +1,8 @@
 require "application_system_test_case"
+require "support/markdown_editor_helper"
 
 class MarkdownEditorTest < ApplicationSystemTestCase
-  PREVIEW = "[data-markdown-editor-target=preview]"
-
-  setup do
-    visit root_path
-    assert_selector ".cm-content"
-  end
+  include MarkdownEditorHelper
 
   test "typing updates the preview without a reload" do
     page.execute_script("window.notReloaded = true")
@@ -64,19 +60,5 @@ class MarkdownEditorTest < ApplicationSystemTestCase
     assert_selector ".cm-editor", count: 1
     write "back again"
     assert_selector PREVIEW, exact_text: "back again"
-  end
-
-  private
-
-  # Replaces the whole document. Setting it in one step avoids auto-closed brackets and list continuation.
-  def write(markdown)
-    page.execute_script(<<~JS, find(".cm-content"), markdown)
-      const [content, text] = arguments
-      content.focus()
-      document.execCommand("selectAll")
-      const data = new DataTransfer()
-      data.setData("text/plain", text)
-      content.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }))
-    JS
   end
 end

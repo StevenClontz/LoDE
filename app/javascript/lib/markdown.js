@@ -1,5 +1,7 @@
 import { Marked } from "marked"
 import DOMPurify from "dompurify"
+import { escapeHtml } from "lib/html"
+import { buildDocument, ldeExtension, separateEnvironments } from "lib/lde/syntax"
 
 // Math is tokenized before Markdown sees it, so "_", "*" and "\\" in TeX are not treated as formatting.
 // "$" must hug its content and not be followed by a digit, so "$5 and $10" stays text.
@@ -8,8 +10,6 @@ const INLINE_MATH = /^\$(?![\s$])((?:\\[\s\S]|[^\\$`])+?)(?<!\s)\$(?!\d)/
 const DISPLAY_MATH = /^\$\$((?:(?!\$\$|\n[ \t]*\n)[\s\S])+)\$\$/
 const DISPLAY_MATH_BLOCK = /^ {0,3}\$\$((?:(?!\$\$|\n[ \t]*\n)[\s\S])+)\$\$[ \t]*(?:\n+|$)/
 
-const escapeHtml = (text) =>
-  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 
 const inlineMath = {
   name: "inlineMath",
@@ -39,6 +39,7 @@ const blockMath = {
 
 const marked = new Marked({ gfm: true })
 marked.use({ extensions: [blockMath, inlineMath] })
+marked.use(ldeExtension)
 
 const purifier = DOMPurify(window)
 
@@ -50,12 +51,18 @@ purifier.addHook("afterSanitizeAttributes", (node) => {
   }
 })
 
-export function renderMarkdown(source) {
-  return purifier.sanitize(marked.parse(source), {
+// Returns the preview's HTML, and the LDE document made of its environments and expressions.
+// Without typesetMath, LDE expressions are shown as typed rather than as TeX.
+export function renderMarkdown(source, { typesetMath = true } = {}) {
+  const { result, document } = buildDocument({ typesetMath }, () => marked.parse(separateEnvironments(source)))
+
+  const html = purifier.sanitize(result, {
     USE_PROFILES: { html: true },
     FORBID_TAGS: ["style", "form"],
     FORBID_ATTR: ["style"],
     // data-controller, data-turbo etc. would otherwise activate behavior in the page
     ALLOW_DATA_ATTR: false
   })
+
+  return { html, document }
 }

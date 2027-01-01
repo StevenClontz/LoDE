@@ -13,6 +13,8 @@ class AuthorizationTest < ActionDispatch::IntegrationTest
   end
 
   setup do
+    # Routes load lazily, so make sure the real ones exist before adding to them.
+    Rails.application.reload_routes_unless_loaded
     Rails.application.routes.disable_clear_and_finalize = true
     Rails.application.routes.draw do
       get "/probe/restricted", to: "authorization_test/probe#restricted"

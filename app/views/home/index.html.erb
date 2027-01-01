@@ -1,5 +1,5 @@
 <h1 class="text-2xl font-bold">Markdown editor</h1>
-<p class="mt-1 text-slate-600">Write math as <code>$x^2$</code> or <code>$$x^2$$</code>. Your text is not saved.</p>
+<p class="mt-1 text-slate-600">Write math as <code>$x^2$</code> or <code>$$x^2$$</code>, and logic as <code>%x+y=0%</code> inside environments such as <code>%%theorem</code> … <code>%%</code>. Your text is not saved.</p>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-2" data-controller="markdown-editor">
   <section class="min-w-0" aria-labelledby="editor-heading">
@@ -11,7 +11,10 @@
   </section>
 
   <section class="min-w-0" aria-labelledby="preview-heading">
-    <h2 id="preview-heading" class="label">Preview</h2>
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 id="preview-heading" class="label">Preview</h2>
+      <p class="text-sm text-slate-600" role="status" data-markdown-editor-target="status"></p>
+    </div>
     <div class="pane relative overflow-y-auto" tabindex="0" role="region" aria-labelledby="preview-heading">
       <div class="preview p-6" data-markdown-editor-target="preview"></div>
     </div>

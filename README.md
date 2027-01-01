@@ -25,6 +25,33 @@ The homepage has a [CodeMirror](https://codemirror.net) editor with a live previ
 - [MathJax](https://www.mathjax.org) loads from the jsDelivr CDN. Without internet access, math stays as raw TeX.
 - When upgrading MathJax, change both the version and the integrity hash in `app/javascript/lib/mathjax.js`.
 
+## Logic
+
+The [Lurch Deductive Engine](https://github.com/kenmonks/lurch/tree/main/lde) checks the logic in a document as you
+type, in a background worker. Only expressions are checked; everything else is prose.
+
+| Write | Meaning |
+| --- | --- |
+| `%x+y=0%` | An expression in Lurch notation, on one line. Write `\%` for a literal percent sign. |
+| `%%theorem` … `%%` | An environment, with each marker on its own line. Environments can be nested and indented. |
+
+Environments are `theorem`, `lemma`, `corollary`, `proof`, `subproof`, `rule`, `axiom`, `definition`, `premise` and
+`recall`. Inside them, indented text is never a code block; use fences for code.
+
+```
+%%theorem
+  %If Gina loves chocolate% then we know that %Gina loves chocolate%.
+%%
+%%proof
+  %Assume Gina loves chocolate%.
+%%
+```
+
+Marks show the result: ✓ justified, ? not justified by what comes before it, ✗ an error. Hover over a mark for details.
+No rules are built in, so write the ones you need in `%%rule` environments.
+
+The engine is vendored in `public/lde`; its README explains how to update it.
+
 ## Tests and checks
 
 ```sh

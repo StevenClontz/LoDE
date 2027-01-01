@@ -2,13 +2,16 @@ import { Controller } from "@hotwired/stimulus"
 import { basicSetup } from "codemirror"
 import { EditorView } from "@codemirror/view"
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown"
+import { Checker } from "lib/lde/checker"
+import { showMarks, statusText } from "lib/lde/marks"
 import { renderMarkdown } from "lib/markdown"
 import { loadMathJax, mathJaxReady, releaseMath, typeset } from "lib/mathjax"
 
 export default class extends Controller {
-  static targets = ["source", "editor", "preview"]
+  static targets = ["source", "editor", "preview", "status"]
 
   connect() {
+    this.checker = new Checker(() => this.showResults())
     this.editorTarget.replaceChildren()
     this.view = new EditorView({
       doc: this.sourceTarget.value,
@@ -32,6 +35,7 @@ export default class extends Controller {
     this.frame = null
     this.view.destroy()
     this.view = null
+    this.checker.stop()
     releaseMath(this.previewTarget)
   }
 
@@ -66,9 +70,11 @@ export default class extends Controller {
   }
 
   renderWithoutMath() {
-    this.previewTarget.innerHTML = this.html
+    const { html, document: ldeDocument } = this.renderSource({ typesetMath: false })
+    this.previewTarget.innerHTML = html
+    this.previewChanged(ldeDocument)
 
-    if (this.previewTarget.querySelector(".math")) {
+    if (this.previewTarget.querySelector(".math, .lde-expression")) {
       loadMathJax().then((available) => {
         if (available && this.view) this.scheduleRender()
       })
@@ -77,10 +83,11 @@ export default class extends Controller {
 
   // Typesets in a hidden copy of the preview and swaps it in, so raw TeX never flashes.
   async renderWithMath() {
+    const { html, document: ldeDocument } = this.renderSource({ typesetMath: true })
     const buffer = document.createElement("div")
     buffer.className = `${this.previewTarget.className} invisible absolute inset-x-0 top-0`
     buffer.setAttribute("aria-hidden", "true")
-    buffer.innerHTML = this.html
+    buffer.innerHTML = html
     this.previewTarget.after(buffer)
 
     try {
@@ -92,11 +99,26 @@ export default class extends Controller {
     if (this.view) {
       releaseMath(this.previewTarget)
       this.previewTarget.replaceChildren(...buffer.childNodes)
+      this.previewChanged(ldeDocument)
     }
     buffer.remove()
   }
 
-  get html() {
-    return renderMarkdown(this.view.state.doc.toString())
+  renderSource(options) {
+    return renderMarkdown(this.view.state.doc.toString(), options)
+  }
+
+  // The new preview has no marks yet: reuse the last results if they still apply, or check again.
+  previewChanged(ldeDocument) {
+    this.ldeDocument = ldeDocument
+    this.checker.check(ldeDocument.root)
+    this.showResults()
+  }
+
+  showResults() {
+    if (!this.view) return
+
+    showMarks(this.previewTarget, this.checker.state.results)
+    this.statusTarget.textContent = statusText(this.checker.state, this.ldeDocument)
   }
 }

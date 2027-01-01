@@ -1,25 +1,32 @@
 # Welcome to LoDE
 
-Type **Markdown** on the left and see it *instantly* on the right.
+Type **Markdown** on the left and see it *instantly* on the right. Math like $x^2$ works too.
 
-## Math
+## Checking a proof
 
-Inline math like $x^2$ sits in a sentence, and display math gets its own line:
+Logic goes between percent signs, and is checked as you type. First, some rules to work with:
 
-$$
-\sum_{i=1}^{n} i = \frac{n(n+1)}{2}
-$$
+%Declare and%
 
-## Everything else
+%%rule
+  %If W and V% then %W% and %V%.
+%%
 
-- Lists, [links](https://commonmark.org/help/) and `inline code`
-- Prices such as $5 and $10 are not math
+%%rule
+  %If W%, %If V% then %W and V%.
+%%
 
-```ruby
-puts "Hello from LoDE"
-```
+Now a theorem and its proof:
 
-| Symbol | Meaning |
-| ------ | ------- |
-| $\forall$ | for all |
-| $\exists$ | there exists |
+%%theorem
+  %If Gina loves chocolate and Bob loves tea% then %Bob loves tea and Gina loves chocolate%.
+%%
+
+%%proof
+  %Assume Gina loves chocolate and Bob loves tea%. Then
+
+  - %Gina loves chocolate%, and
+  - %Bob loves tea%.
+
+  Therefore %Bob loves tea and Gina loves chocolate%.
+%%
