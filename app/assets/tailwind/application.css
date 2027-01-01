@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@layer components {
+  .btn {
+    @apply inline-block cursor-pointer rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700;
+  }
+
+  .btn-secondary {
+    @apply inline-block cursor-pointer rounded-md border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 hover:bg-slate-100;
+  }
+
+  .btn-danger {
+    @apply inline-block cursor-pointer rounded-md bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700;
+  }
+
+  .link {
+    @apply text-indigo-700 hover:underline;
+  }
+
+  .card {
+    @apply mx-auto max-w-md rounded-lg border border-slate-200 bg-white p-8 shadow-sm;
+  }
+
+  .label {
+    @apply mb-1 block text-sm font-medium;
+  }
+
+  .input {
+    @apply block w-full rounded-md border border-slate-400 bg-white px-3 py-2;
+  }
+
+  .hint {
+    @apply mt-1 text-sm text-slate-600;
+  }
+
+  .pane {
+    @apply h-[32rem] overflow-hidden rounded-lg border border-slate-300 bg-white lg:h-[calc(100vh-15rem)] lg:min-h-[24rem];
+  }
+
+  .pane .cm-editor {
+    @apply h-full text-sm;
+  }
+
+  .preview {
+    @apply prose prose-slate max-w-none wrap-break-word prose-code:before:content-none prose-code:after:content-none;
+  }
+
+  .lde-expression {
+    /* Darker than orange-600 and less red than orange-700: readable (4.5:1) yet clearly orange */
+    @apply text-[#bb5300];
+  }
+
+  .lde-syntax-error {
+    @apply cursor-help underline decoration-red-600 decoration-wavy;
+  }
+
+  .lde-environment {
+    @apply my-4 rounded-md border-2 border-slate-300 bg-slate-50 px-4 py-3;
+  }
+
+  .lde-environment .lde-environment {
+    @apply bg-white;
+  }
+
+  .lde-environment .lde-environment .lde-environment {
+    @apply bg-slate-50;
+  }
+
+  .preview > :first-child {
+    @apply mt-0;
+  }
+
+  .lde-environment > :last-child {
+    @apply mb-0;
+  }
+
+  .lde-label {
+    @apply mb-2 text-sm font-bold text-slate-700 capitalize;
+  }
+
+  .lde-label + * {
+    @apply mt-0;
+  }
+
+  .lde-note {
+    @apply mb-2 text-sm text-red-700;
+  }
+
+  .lde-unknown {
+    @apply border-dashed border-red-400;
+  }
+
+  .lde-mark {
+    @apply ml-1 cursor-help font-sans text-sm font-bold;
+  }
+
+  .lde-valid {
+    @apply text-green-700;
+  }
+
+  .lde-unjustified {
+    @apply text-amber-700;
+  }
+
+  .lde-error {
+    @apply text-red-700;
+  }
+
+  .cm-lde-expression {
+    @apply text-[#bb5300];
+  }
+
+  .cm-lde-environment {
+    @apply bg-blue-50;
+  }
+
+  .cm-lde-marker {
+    @apply font-bold text-blue-700;
+  }
+}

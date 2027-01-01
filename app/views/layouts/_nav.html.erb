@@ -1,0 +1,14 @@
+<header class="border-b border-slate-200 bg-white">
+  <nav class="container mx-auto flex flex-wrap items-center gap-4 px-5 py-4">
+    <%= link_to "LoDE", root_path, class: "mr-auto text-xl font-bold" %>
+
+    <% if user_signed_in? %>
+      <span class="text-sm text-slate-600"><%= current_user.email %></span>
+      <%= link_to "Account", edit_user_registration_path, class: "link" %>
+      <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "btn-secondary" %>
+    <% else %>
+      <%= link_to "Sign in", new_user_session_path, class: "link" %>
+      <%= link_to "Sign up", new_user_registration_path, class: "btn" %>
+    <% end %>
+  </nav>
+</header>
