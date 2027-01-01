@@ -16,10 +16,20 @@ To create a development admin account (or promote an existing one):
 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=choose-one bin/rails db:seed
 ```
 
+## Markdown editor
+
+The homepage has a [CodeMirror](https://codemirror.net) editor with a live preview. Nothing is saved.
+
+- Text is GitHub-flavored Markdown, rendered in the browser by `marked` and sanitized by `DOMPurify`.
+- Math uses `$x^2$` inline and `$$x^2$$` for display. Write `\$` for a literal dollar sign.
+- [MathJax](https://www.mathjax.org) loads from the jsDelivr CDN. Without internet access, math stays as raw TeX.
+- When upgrading MathJax, change both the version and the integrity hash in `app/javascript/lib/mathjax.js`.
+
 ## Tests and checks
 
 ```sh
 bin/rails test
+bin/rails test:system   # needs Chrome and internet access
 bin/rubocop
 bin/brakeman
 ```
